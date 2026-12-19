@@ -66,11 +66,11 @@ describe("getRouteExports", () => {
       "import defineRoute from \"@omer-x/next-openapi-route-handler\";",
       "export const GET = (() => { throw new Error(\"Eval error\"); })();",
     ].join("\n"));
-    const consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => { /* do nothing */ });
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => { /* do nothing */ });
 
     await expect(getRouteExports(mockRoutePath, mockRouteDefinerName, mockSchemas)).rejects.toThrow("Eval error");
-    expect(consoleLogSpy).toHaveBeenCalledWith(`An error occured while evaluating the route exports from "${mockRoutePath}"`);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(`An error occurred while evaluating the route exports from "${mockRoutePath}"`);
 
-    consoleLogSpy.mockRestore();
+    consoleErrorSpy.mockRestore();
   });
 });
