@@ -29,7 +29,25 @@ function safeEval(code: string, routePath: string): Record<string, { apiData?: O
     return sandboxModule.exports as Record<string, { apiData?: OperationObject } | undefined>;
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.log(`An error occured while evaluating the route exports from "${routePath}"`);
+    console.error(`An error occurred while evaluating the route exports from "${routePath}"`);
+    if (
+      error instanceof TypeError &&
+      error.message.includes("reading 'def'") &&
+      error.stack?.includes("toJSONSchema")
+    ) {
+      const yellow = "\u001b[33m";
+      const reset = "\u001b[0m";
+      const warning = [
+        "┌─ Zod schema conversion warning ─────────────────────────────────────",
+        "│ A schema used by this route could not be converted to JSON Schema.",
+        "│ Check request body, params, and response schemas for undefined schemas.",
+        "│ Common cause: z.array(SomeSchema) when SomeSchema is undefined, or an",
+        "│ object property whose schema is undefined.",
+        "└──────────────────────────────────────────────────────────────────────",
+      ].join("\n");
+      // eslint-disable-next-line no-console
+      console.error(`${yellow}${warning}${reset}`);
+    }
     throw error;
   }
 }
